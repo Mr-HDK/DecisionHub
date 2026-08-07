@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Supprimer un compte{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="{% url 'account-list' %}">Comptes</a><span aria-hidden="true">/</span><span aria-current="page">Suppression</span></nav>
+<div class="form-layout"><div class="form-intro"><p class="eyebrow">Action irréversible</p><h1>Supprimer le compte de {{ account.get_full_name|default:account.username }} ?</h1><p>Les présences déjà enregistrées seront conservées sous forme de nom externe. Si ce compte porte une action ou un historique protégé, la suppression sera refusée ; vous pourrez alors le désactiver.</p></div><form method="post" class="form-card">{% csrf_token %}<div class="alert alert-error" role="alert">Cette opération retire définitivement l’accès et les rattachements du compte.</div><dl class="stats-list"><div><dt>Identifiant</dt><dd>{{ account.username }}</dd></div><div><dt>État</dt><dd>{% if account.is_active %}Actif{% else %}Inactif{% endif %}</dd></div></dl><div class="form-actions"><a class="button button-ghost" href="{% url 'account-list' %}">Annuler</a><button class="button button-primary" type="submit">Supprimer définitivement</button></div></form></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Importer un procès-verbal{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="{% url 'meeting-list' %}">Réunions</a><span aria-hidden="true">/</span><span aria-current="page">Importer un PV</span></nav>
+<div class="form-layout import-intro-layout">
+  <div class="form-intro"><p class="eyebrow">Flux inverse</p><h1>Partir d’un PV existant</h1><p>La plateforme lit le document et prépare un brouillon de réunion, de participants, de décisions et d’actions. Vous vérifiez tout avant la création.</p><ol class="import-steps"><li><strong>Déposer</strong><span>un document Word ou PDF</span></li><li><strong>Vérifier</strong><span>les informations détectées</span></li><li><strong>Confirmer</strong><span>la création structurée</span></li></ol></div>
+  <form method="post" enctype="multipart/form-data" class="form-card">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="field{% if field.errors %} field-error{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span aria-hidden="true"> *</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% if field.errors %}<div class="error-message" role="alert">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}
+    <div class="privacy-note"><strong>Aucune création automatique</strong><p>Le fichier est analysé dans l’espace local GOVERNANCE. Les éléments proposés restent modifiables jusqu’à confirmation.</p></div>
+    <div class="form-actions"><a class="button button-ghost" href="{% url 'meeting-list' %}">Annuler</a><button class="button button-primary" type="submit">Analyser le PV</button></div>
+  </form>
+</div>
+{% endblock %}

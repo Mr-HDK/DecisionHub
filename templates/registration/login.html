@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a293c">
+  <title>Connexion · Gouvernance</title><link rel="stylesheet" href="{% static 'css/app.css' %}?v=opensource">
+</head>
+<body class="login-page">
+  <main class="login-layout">
+    <section class="login-story" aria-labelledby="story-title">
+      <div class="login-brand brand brand-light"><span class="brand-mark">G</span><span><strong>GOUVERNANCE</strong><small>Open Source</small></span></div>
+      <div><p class="eyebrow">Décider · agir · rendre compte</p><h1 id="story-title">La gouvernance qui transforme les décisions en résultats.</h1><p>Un espace commun pour préparer les comités, suivre les engagements et préserver la mémoire institutionnelle.</p></div>
+      <p class="security-note">Un espace partagé pour les équipes et partenaires de votre projet.</p>
+    </section>
+    <section class="login-panel" aria-labelledby="login-title">
+      <div class="login-card">
+        <p class="eyebrow">Espace sécurisé</p><h2 id="login-title">Heureux de vous revoir</h2><p class="muted">Connectez-vous à votre espace de gouvernance.</p>
+        {% if form.non_field_errors %}<div class="alert alert-error" role="alert">Identifiants incorrects. Vérifiez votre nom d’utilisateur et votre mot de passe.</div>{% endif %}
+        <form method="post" class="stack-form">{% csrf_token %}
+          <div class="field"><label for="id_username">Nom d’utilisateur</label><input id="id_username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+          <div class="field"><label for="id_password">Mot de passe</label><input id="id_password" name="password" type="password" autocomplete="current-password" required></div>
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <button class="button button-primary button-full" type="submit">Accéder à la plateforme <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="login-help">Besoin d’aide ? Contactez l’administrateur de la plateforme.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

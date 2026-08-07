@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ committee.code|upper }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="{% url 'committee-list' %}">Comités</a><span aria-hidden="true">/</span><span aria-current="page">{{ committee.code|upper }}</span></nav>
+<div class="page-head committee-hero"><div><p class="eyebrow">Comité actif</p><h1>{{ committee.name }}</h1><p>{{ committee.description|default:"Aucune description renseignée." }}</p></div><div class="committee-monogram" aria-hidden="true">{{ committee.code|upper }}</div></div>
+<div class="detail-grid">
+  <section class="panel"><div class="section-head"><div><p class="eyebrow">Équipe</p><h2>Membres</h2></div>{% if can_manage_committee %}<a class="button button-secondary" href="{% url 'membership-create' committee.code %}">Ajouter un membre</a>{% endif %}</div>
+    {% if memberships %}<div class="member-list">{% for membership in memberships %}<article><span class="avatar">{{ membership.user.first_name|first|default:membership.user.username|first|upper }}</span><div><h3>{{ membership.user.get_full_name|default:membership.user.username }}</h3><p>{{ membership.get_role_display }}</p></div><span class="badge {% if membership.is_active %}badge-success{% endif %}">{% if membership.is_active %}Actif{% else %}Inactif{% endif %}</span></article>{% endfor %}</div>{% else %}<div class="inline-empty"><div><h3>Aucun membre</h3><p>Ajoutez les personnes autorisées à participer à ce comité.</p></div></div>{% endif %}
+  </section>
+  <aside class="panel"><p class="eyebrow">Repères</p><h2>Activité</h2><dl class="stats-list"><div><dt>Réunions</dt><dd>{{ committee.meetings.count }}</dd></div><div><dt>Décisions</dt><dd>{{ committee.decisions.count }}</dd></div><div><dt>Documents</dt><dd>{{ committee.documents.count }}</dd></div></dl></aside>
+</div>
+{% endblock %}

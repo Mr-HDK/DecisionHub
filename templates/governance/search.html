@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Recherche{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Recherche globale</p><h1>{% if query %}Résultats pour « {{ query }} »{% else %}Que recherchez-vous ?{% endif %}</h1><p>{% if query %}{{ result_count }} résultat{{ result_count|pluralize }} dans votre périmètre autorisé.{% else %}Réunions, projets, décisions, actions et documents.{% endif %}</p></div></div>
+<form class="search-hero" method="get" role="search"><label class="sr-only" for="search-page-q">Recherche globale</label><input id="search-page-q" name="q" value="{{ query }}" type="search" placeholder="programme partenaire, partenaire technique, pays prioritaire, initiative terrain, programme régional…" autofocus><button class="button button-primary" type="submit">Rechercher</button></form>
+{% if query %}<div class="search-sections">
+  <section class="panel"><h2>Réunions <span>{{ meetings|length }}</span></h2>{% for item in meetings %}<a class="search-result" href="{% url 'meeting-detail' item.pk %}"><strong>{{ item.title }}</strong><small>{{ item.starts_at|date:"d M Y" }} · {{ item.committee.code|upper }}</small></a>{% empty %}<p>Aucun résultat.</p>{% endfor %}</section>
+  <section class="panel"><h2>Projets <span>{{ projects|length }}</span></h2>{% for item in projects %}<a class="search-result" href="{% url 'project-detail' item.pk %}"><strong>{{ item.title }}</strong><small>{{ item.funder|default:"Bailleur non renseigné" }}</small></a>{% empty %}<p>Aucun résultat.</p>{% endfor %}</section>
+  <section class="panel"><h2>Décisions <span>{{ decisions|length }}</span></h2>{% for item in decisions %}<a class="search-result" href="{% url 'meeting-detail' item.meeting_id %}#decisions"><strong>{{ item.title }}</strong><small>{{ item.get_status_display }}</small></a>{% empty %}<p>Aucun résultat.</p>{% endfor %}</section>
+  <section class="panel"><h2>Actions <span>{{ actions|length }}</span></h2>{% for item in actions %}<a class="search-result" href="{% url 'action-detail' item.pk %}"><strong>{{ item.title }}</strong><small>{{ item.get_status_display }} · {{ item.progress }} %</small></a>{% empty %}<p>Aucun résultat.</p>{% endfor %}</section>
+  <section class="panel"><h2>Documents <span>{{ documents|length }}</span></h2>{% for item in documents %}<a class="search-result" href="{% url 'document-download' item.pk %}"><strong>{{ item.title }}</strong><small>{{ item.original_name }}</small></a>{% empty %}<p>Aucun résultat.</p>{% endfor %}</section>
+</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block title %}Accès refusé{% endblock %}{% block content %}<section class="error-page"><span>403</span><h1>Vous n’avez pas accès à cet espace.</h1><p>Le comité ou l’action demandé ne fait pas partie de vos autorisations.</p><a class="button button-primary" href="{% url 'dashboard' %}">Retour à l’accueil</a></section>{% endblock %}

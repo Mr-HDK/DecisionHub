@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Centre d’alertes</p><h1>Notifications</h1><p>Les rappels de réunions, échéances et procès-verbaux à traiter.</p></div><form method="post">{% csrf_token %}<button class="button button-secondary" type="submit">Tout marquer comme lu</button></form></div>
+<section class="panel notification-list" aria-label="Liste des notifications">
+  {% for notification in notifications %}<article class="notification-item{% if not notification.is_read %} is-unread{% endif %}"><div><span class="badge">{{ notification.get_kind_display }}</span><h2>{{ notification.title }}</h2><p>{{ notification.message }}</p><small>{{ notification.created_at|date:"d/m/Y à H:i" }}</small></div>{% if notification.target_url %}<a class="button button-ghost" href="{{ notification.target_url }}">Ouvrir →</a>{% endif %}</article>{% empty %}<div class="empty-state"><span class="empty-index">00</span><div><h2>Aucune notification</h2><p>Les nouveaux rappels apparaîtront ici.</p></div></div>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Comités{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Organisation</p><h1>Comités</h1><p>Vos espaces de gouvernance et leurs membres.</p></div>{% if request.user.is_superuser %}<a class="button button-primary" href="{% url 'committee-create' %}">Nouveau comité</a>{% endif %}</div>
+{% if committees %}<div class="card-grid">{% for committee in committees %}<article class="committee-card"><div class="committee-code">{{ committee.code|upper }}</div><div><span class="badge {% if committee.is_active %}badge-success{% endif %}">{% if committee.is_active %}Actif{% else %}Archivé{% endif %}</span><h2>{{ committee.name }}</h2><p>{{ committee.description|default:"Aucune description renseignée."|truncatewords:24 }}</p></div><dl><div><dt>Membres</dt><dd>{{ committee.memberships.count }}</dd></div><div><dt>Réunions</dt><dd>{{ committee.meetings.count }}</dd></div></dl><a class="card-link" href="{% url 'committee-detail' committee.code %}">Ouvrir le comité <span aria-hidden="true">→</span></a></article>{% endfor %}</div>
+{% else %}<section class="empty-state"><span class="empty-index">00</span><div><h2>Aucun comité accessible</h2><p>{% if request.user.is_superuser %}Créez le premier comité pour commencer à structurer la gouvernance.{% else %}Demandez à un administrateur de vous rattacher à un comité.{% endif %}</p>{% if request.user.is_superuser %}<a class="button button-primary" href="{% url 'committee-create' %}">Créer le premier comité</a>{% endif %}</div></section>{% endif %}
+{% endblock %}
+

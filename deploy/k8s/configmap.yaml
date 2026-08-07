@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: governance-config
+  namespace: governance
+data:
+  DJANGO_SETTINGS_MODULE: config.settings.production
+  DJANGO_ALLOWED_HOSTS: governance.example.org
+  SECURE_SSL_REDIRECT: "true"
+  APP_VERSION: "3.0.0"

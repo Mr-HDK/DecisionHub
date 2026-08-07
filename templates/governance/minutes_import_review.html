@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Vérifier l’import du PV{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="{% url 'meeting-list' %}">Réunions</a><span aria-hidden="true">/</span><a href="{% url 'meeting-import-minutes' %}">Importer un PV</a><span aria-hidden="true">/</span><span aria-current="page">Vérification</span></nav>
+<div class="page-head"><div><p class="eyebrow">Validation humaine obligatoire</p><h1>Vérifier l’import</h1><p>{{ draft.original_name }} · {{ committee.code|upper }}. Rien n’est encore enregistré.</p></div><span class="review-status"><span aria-hidden="true">✓</span> Document analysé</span></div>
+{% if draft.warnings %}<div class="review-warnings" role="status">{% for warning in draft.warnings %}<p>{{ warning }}</p>{% endfor %}</div>{% endif %}
+<form method="post" class="import-review-form">{% csrf_token %}<input type="hidden" name="stage" value="confirm">
+  <section class="panel"><div class="section-head"><div><p class="eyebrow">01 · Réunion</p><h2>Informations générales</h2></div></div>
+    {% if meeting_form.non_field_errors %}<div class="alert alert-error" role="alert">{{ meeting_form.non_field_errors }}</div>{% endif %}
+    <div class="review-fields">{% for field in meeting_form %}<div class="field {% if field.name == 'agenda' or field.name == 'summary' or field.name == 'conclusion' %}field-wide{% endif %}{% if field.errors %} field-error{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="error-message" role="alert">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}</div>
+  </section>
+  <section class="panel"><div class="section-head"><div><p class="eyebrow">02 · Participants</p><h2>{{ draft.participants|length }} personne{{ draft.participants|length|pluralize }} reconnue{{ draft.participants|length|pluralize }}</h2></div></div>
+    <div class="detected-people">{% for participant in draft.participants %}<span><strong>{{ participant.name }}</strong><small>{{ participant.role }}</small></span>{% empty %}<p>Aucun compte reconnu automatiquement. Les participants pourront être ajoutés depuis la réunion.</p>{% endfor %}</div>
+  </section>
+  <section class="panel"><div class="section-head"><div><p class="eyebrow">03 · Décisions et actions</p><h2>Éléments proposés</h2></div><span class="count-badge">{{ action_formset.total_form_count }}</span></div>
+    {{ action_formset.management_form }}
+    {% if action_formset.non_form_errors %}<div class="alert alert-error" role="alert">{{ action_formset.non_form_errors }}</div>{% endif %}
+    <div class="import-actions">{% for form in action_formset %}<article class="import-action-card"><div class="import-action-toggle">{{ form.selected }}<label for="{{ form.selected.id_for_label }}">Créer cette action</label></div><div class="review-fields action-review-fields">{% for field in form %}{% if field.name != 'selected' %}<div class="field {% if field.name == 'title' or field.name == 'decision_title' %}field-wide{% endif %}{% if field.errors %} field-error{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="error-message" role="alert">{{ field.errors|striptags }}</div>{% endif %}</div>{% endif %}{% endfor %}</div></article>{% empty %}<div class="inline-empty compact"><div><h3>Aucune action détectée</h3><p>La réunion pourra tout de même être créée et complétée manuellement.</p></div></div>{% endfor %}</div>
+  </section>
+  <div class="review-submit"><div><strong>Dernière étape</strong><p>La confirmation crée la réunion, les décisions, les actions et archive le fichier source.</p></div><div class="hero-actions"><a class="button button-ghost" href="{% url 'meeting-import-minutes' %}">Recommencer</a><button class="button button-primary" type="submit">Confirmer et créer</button></div></div>
+</form>
+{% endblock %}

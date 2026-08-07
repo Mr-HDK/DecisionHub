@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: governance-backup
+  namespace: governance
+spec:
+  schedule: "15 2 * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: registry.example.org/governance:3.0.0
+              command: ["python", "manage.py", "backup_database", "--output-dir", "/backups"]
+              envFrom:
+                - configMapRef: {name: governance-config}
+                - secretRef: {name: governance-secrets}
+              volumeMounts: [{name: backups, mountPath: /backups}]
+          volumes: [{name: backups, persistentVolumeClaim: {claimName: governance-backups}}]

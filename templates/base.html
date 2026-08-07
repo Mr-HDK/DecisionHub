@@ -1,0 +1,53 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b55">
+  <title>{% block title %}Gouvernance{% endblock %} · Open Source</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2.2">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu principal</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <a class="brand" href="{% url 'dashboard' %}" aria-label="Gouvernance — Accueil">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span><strong>Gouvernance</strong><small>Gouvernance Open Source</small></span>
+      </a>
+      <nav>
+        <p class="nav-label">Espace de travail</p>
+        <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Accueil</a>
+        <a href="{% url 'meeting-list' %}" {% if 'meeting' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Réunions</a>
+        <a href="{% url 'project-list' %}" {% if 'project' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Projets</a>
+        <a href="{% url 'action-list' %}" {% if 'action' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Décisions & actions</a>
+        <a href="{% url 'document-list' %}" {% if 'document' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Documents</a>
+        <p class="nav-label">Organisation</p>
+        <a href="{% url 'committee-list' %}" {% if 'committee' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Comités</a>
+        {% if request.user.is_superuser %}<a href="{% url 'account-list' %}" {% if 'account' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Comptes</a>{% endif %}
+      </nav>
+      <div class="sidebar-note"><span aria-hidden="true">●</span> Système opérationnel</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="committee-switcher">
+          <span>Comité actif</span>
+          <strong>{% if accessible_committees %}{{ accessible_committees.0.code|upper }}{% else %}Aucun comité{% endif %}</strong>
+        </div>
+        <div class="topbar-actions">
+          <form class="top-search" method="get" action="{% url 'global-search' %}" role="search"><label class="sr-only" for="global-q">Recherche globale</label><input id="global-q" name="q" type="search" value="{{ request.GET.q }}" placeholder="projet, réunion, action…"><button class="icon-button" type="submit" aria-label="Lancer la recherche">⌕</button></form>
+          <a class="notification-link" href="{% url 'notification-list' %}" aria-label="Notifications{% if unread_notifications %}, {{ unread_notifications }} non lues{% endif %}">♢{% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}</a><div class="user-chip"><span class="avatar" aria-hidden="true">{{ request.user.first_name|first|default:request.user.username|first|upper }}</span><span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>{{ current_membership_role }}</small></span></div>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Déconnexion</button></form>
+        </div>
+      </header>
+      <main id="contenu" tabindex="-1">
+        {% if messages %}<div class="toast-region" aria-live="polite">{% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}error{% else %}success{% endif %}"><span aria-hidden="true">{% if message.tags == 'error' %}!{% else %}✓{% endif %}</span>{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% block content %}{% endblock %}
+      </main>
+      <footer><span>Organisation exemple</span><span>Plateforme interne · Phase 2 validée</span></footer>
+    </div>
+  </div>
+</body>
+</html>

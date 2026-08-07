@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Gestion des comptes{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Administration</p><h1>Gestion des comptes</h1><p>Créez les accès, rattachez les utilisateurs au GOVERNANCE et bloquez immédiatement un compte en le désactivant.</p></div><a class="button button-primary" href="{% url 'account-create' %}">Créer un compte</a></div>
+<section class="panel"><div class="section-head"><div><p class="eyebrow">Annuaire</p><h2>{{ accounts|length }} comptes</h2></div></div>
+  {% if accounts %}<div class="member-list account-list">{% for account in accounts %}<article>
+    <span class="avatar">{{ account.first_name|first|default:account.username|first|upper }}</span>
+    <div><h3>{{ account.get_full_name|default:account.username }}</h3><p>{{ account.username }}{% if account.email %} · {{ account.email }}{% endif %}</p><p>{% if account.is_superuser %}Administrateur de la plateforme{% else %}{% for membership in account.committee_memberships.all %}{{ membership.committee.code|upper }} · {{ membership.get_role_display }}{% if not forloop.last %}, {% endif %}{% empty %}Aucun comité{% endfor %}{% endif %}</p><span class="inline-links"><a href="{% url 'account-update' account.pk %}">Modifier</a>{% if account != request.user %}<span aria-hidden="true">·</span><a class="danger-link" href="{% url 'account-delete' account.pk %}">Supprimer</a>{% endif %}</span></div>
+    <span class="badge {% if account.is_active %}badge-success{% endif %}">{% if account.is_active %}Actif{% else %}Inactif{% endif %}</span>
+  </article>{% endfor %}</div>{% else %}<div class="inline-empty"><div><h3>Aucun compte</h3><p>Créez le premier accès utilisateur.</p></div></div>{% endif %}
+</section>
+{% endblock %}
