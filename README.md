@@ -1,4 +1,4 @@
-# Gouvernance — open source
+# DecisionHub — open source
 
 ![Licence MIT](https://img.shields.io/badge/licence-MIT-2f7a75.svg)
 ![Django](https://img.shields.io/badge/Django-5.x-0b3c5d.svg)
